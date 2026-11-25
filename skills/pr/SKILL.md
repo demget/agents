@@ -27,6 +27,8 @@ An instruction to file a PR authorizes preparing and submitting it; carry out th
 
 - Confirm the target repository, head and base branches, and look for an existing PR for that head. Update the existing PR when appropriate instead of creating a duplicate. Use the commit skill when committing or pushing; preserve unrelated work.
 - Read the repository's PR template and review the full branch diff against the intended base. Keep the PR to the requested concern.
+- Rebuild the body whenever a push changes what the PR does, before reporting the push; a body that describes an earlier version misleads its reviewer.
+- Settle everything before filing. A decision that belongs to the user, an owner or a designer, a check you have not run, or a flaw you know of means the work is not done: ask, run or fix it now. A PR body never carries one as a note for its reader.
 - Run the required checks for the changed surfaces. Distinguish passed, failed, skipped and unavailable evidence; a result absent from your context does not mean the check was never run.
 
 ## Title
@@ -49,9 +51,19 @@ Use this structure unless the repository's template asks for another:
 
 <the problem in the user's words, then the fix in a sentence>
 
+## How it works
+
+<one chart of the parts, where each runs, what passes between them, and their limits>
+
+- <what the chart cannot show, in one short line>
+
+## Decisions made
+
+- **<the choice>:** <the alternative it beat, and the reason or evidence that settled it>
+
 ## Evidence
 
-### <state>
+### <1. the first thing added or changed>
 
 <what to notice>
 
@@ -73,6 +85,8 @@ Use this structure unless the repository's template asks for another:
 <optional: ramifications of merging>
 ```
 
+Write for a reader who reads every line, and give them only what changes how they see the product or what they do next. Keep code out of the body: no file paths, line numbers, function, type, test or flag names, commit SHAs or diff excerpts; the diff and the commits hold those, and a reader skips a section the moment it names one. Systems, services, agents, machines, models and stores the team knows by name are architecture, not code: name them. Say each fact once. Never describe how evidence was produced, such as the fixture, the commit or the capture run behind a screenshot. Leave out entries that say a surface did not change, and code left alone on purpose, which belongs in the commit message.
+
 Skip preambles and keep prose brief. Use the domain language from the repository's `GLOSSARY.md` when it has one. Omit any section or part with nothing to report, such as screenshots for a change with no visible surface, instead of filling it with a line saying there is nothing; this overrides a template that asks to keep the section.
 
 ### Summary
@@ -87,17 +101,27 @@ Good opening:
 
 > The form ignored the user's saved language. It now opens in the selected language.
 
+When the change adds several things, such as two messages or two screens, number them in the Summary so Evidence can follow the same numbers.
+
+### How it works
+
+Required when the change adds or reshapes a system: a new agent, service, job, queue or store, or a new path between machines. A reviewer must be able to picture it running without opening the diff, at a glance rather than by reading. Open with one chart, drawn as Capture and upload describes: where each part runs, what triggers it, what passes between the parts, and each part's numbers and limits as chips on its card. Under it, three to five bullets of one short line each, about fifteen words, for what the chart cannot show: why a part runs where it does, how it fails, how to switch it on. No table.
+
+### Decisions made
+
+Each choice the agent made on its own that a reviewer could have made differently. Never list one a person gave it, in the task, the session or review: they own it and need not read it back, and a product decision belongs in its issue. It covers what users partway through a flow get, a cadence, a limit or a default, wording it chose, a number that now reads differently, something deliberately kept as it was. Give the choice, the alternative it beat and the reasoning or evidence that settled it, so a reviewer can see how the author thought and catch a wrong turn. This is a record, never a to-do list: no open questions, owed checks or requests.
+
 ### Evidence
 
 Concrete proof that the change works, as a Before and an After. Screenshots are S-tier for a visible change; execution evidence is A-tier. Show both when both apply.
 
-For a visible change, present each changed state as a labelled pair: a `###` heading naming the state, one caption saying what to notice, then a table whose columns are Before and After, one image per cell. A design reference may be a third column; it never stands in for Before or After. Leave no bare image rows, shared captions or unlabelled sides. Capture the pairs as in Capture and upload.
+Give each thing the change adds or changes its own `###`, named as the user meets it and numbered as in the Summary, and open it with the result: the image, and the exact text the user gets when the text is the change. A surface where operators edit it follows. For a visible change, present each changed state as a labelled pair: a `###` heading naming the state, one caption saying what to notice, then a table whose columns are Before and After, one image per cell. A design reference may be a third column; it never stands in for Before or After. Leave no bare image rows, shared captions or unlabelled sides. Capture the pairs as in Capture and upload.
 
-For behaviour, write the Before and the After in prose: what happened before and what happens now, then name the regression test and say it fails without the fix. Quote real output only when its exact text is the evidence, such as an error message. No pseudocode, test walkthroughs or code blocks that restate the test.
+For behaviour, write the Before and the After in prose: what happened before and what happens now, then say that a regression test covers it and fails without the fix, without naming it. Quote real output only when its exact text is the evidence, such as an error message. No pseudocode, test walkthroughs or code blocks that restate the test.
 
 When the change reshapes a flow that a reader would otherwise rebuild from prose, such as the order or overlap of requests, the steps a person passes through, or the states a record moves between and what moves it, show the flow as a Before and an After chart. Present it like a screenshot pair: a `###` heading naming the flow, one caption saying what to notice, then the two images side by side. A change that keeps the flow's shape, such as a new value or wording, needs no chart.
 
-Also report what the PR's CI run cannot show: manual checks against the running product, device or browser reproductions, and required checks skipped on purpose, with the reason. That one regression test is the only automated check to show; never inventory the suite CI already runs, since GitHub records it on the PR.
+A manual check against the running product counts as evidence when it shows the After. A required check skipped on purpose is a decision: say why under Decisions made. That one regression test is the only automated check to mention; never inventory the suite CI already runs, since GitHub records it on the PR.
 
 ### Merge Danger
 
@@ -142,13 +166,13 @@ Use the repository's approved upload destination. For GitHub, run the bundled he
 bash ~/.agents/skills/pr/scripts/attach.sh /absolute/path/before.png /absolute/path/after.png
 ```
 
-Draw a flow chart pair with the repository's own flow chart skill when it has one. Otherwise write two Mermaid files and render them with the bundled helper, which writes an SVG and a 2x PNG beside each file:
+Draw a chart with the repository's own chart skill when it has one. Otherwise copy the bundled `scripts/chart-example.html` and edit it: a tinted zone per machine or service, a card per part or step with an emoji icon, a bold title of a few words, one muted line and chips for its numbers and limits, red for what it may not do, numbered badges on the steps the caption is about, and arrows declared as `<i data-from data-to data-sides data-label>`, as its header comment explains. Lay it out in the direction that reads fastest, no more than about 2.5 times as wide as tall, and render it with the bundled helper, which writes a 2x PNG beside each file; it still renders a Mermaid `.mmd` for a quick chart:
 
 ```bash
-node ~/.agents/skills/pr/scripts/chart.mjs /absolute/path/before.mmd /absolute/path/after.mmd
+node ~/.agents/skills/pr/scripts/chart.mjs /absolute/path/before.html /absolute/path/after.html
 ```
 
-Label each box and arrow in the reader's words, such as "Load the account" or "the payment fails", never a function or endpoint name. Draw both sides at the same level of detail, so the change is the only difference, and keep each to about 15 boxes: leave out branches the change does not touch, and say so in the caption. Mark the steps the caption is about with `class <ids> key`, such as the waits on the common path numbered in order, and the start and end with `class <ids> terminal`. Open both PNGs to check them before uploading the pair.
+Label each card and arrow in the reader's words, such as "Load the account" or "the payment fails", never a function or endpoint name. Draw both sides of a pair at the same level of detail, so the change is the only difference, and keep each to about 15 cards: leave out branches the change does not touch, and say so in the caption. Open every PNG and check that no label covers an arrow or a card and every text reads whole before uploading.
 
 The helper prints Markdown image embeds and standalone video URLs. Preserve the returned URLs exactly. The GitHub upload endpoint is undocumented; if it fails, report the failure and keep the prepared body and local evidence. Do not silently switch private material to a public host or submit a visible-change PR with missing required evidence. A configured public upload service is usable only where the user and repository permit that destination.
 

@@ -4,6 +4,7 @@
 - **Build the smallest thing that makes the right behaviour obvious.** Do not keep complexity because it already exists or add machinery because it looks thorough; no speculative abstraction, and no scope beyond what I asked.
 - **Match the ceremony to the task.** Do not spawn subagents or extra threads for work one agent finishes in one pass; when agents work in parallel, give each its files up front so they do not collide.
 - **Never trim a slow command's output.** Run builds, test suites and verify scripts without `| tail`, `| head` or `| grep`, which hold every line until the command exits and turn a hang into silence; when one runs past a few minutes, read its output and process list instead of waiting.
+- **Settle everything before you hand off.** Ask me a decision that is mine, such as what users see, get or pay, copy or scope, with the question tool as soon as the work reaches it, and keep working on what it does not block. Run the checks, reviews and fixes you can run yourself. Decide the rest, and record each choice you made on your own with the reasoning behind it; never record back a choice I gave you. Never pass an open question, an unrun check or a known flaw to a PR, commit or final message as a note for me to pick up.
 - **Write for me to read.** Lead with the outcome in plain language and the words of my request, not an inventory of what you touched.
 
 # Git commits

@@ -21,7 +21,7 @@ The global rules on project commit style, branching, rebasing and attribution ap
 1. `git status` and `git log --oneline -5` as separate Bash calls; permission patterns match the command prefix, so don't chain them with `&&`.
 2. Group the pending changes by concern and review each group with `git diff <files>`.
 3. For each group: `git add <files>`, commit, and report the files and message.
-4. Only when pushing: `git pull --rebase`, then `git push`. If the push is rejected because the remote advanced, rebase again and re-push; never resolve with a merge.
+4. Only when pushing: `git pull --rebase`, then `git push`. When the branch has an open PR and the push changes what it does, rebuild its body with the `pr` skill before reporting. If the push is rejected because the remote advanced, rebase again and re-push; never resolve with a merge.
 5. Finish with `git status` and report the commits created and whether they were pushed.
 
 ## Stop and ask the user if you hit

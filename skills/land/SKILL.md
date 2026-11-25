@@ -82,7 +82,7 @@ Ask only when you cannot continue alone:
 - The goal is ambiguous in a way that changes the result.
 - Another PR makes this one obsolete.
 
-Decide everything else with sensible defaults and list those decisions in the report. If no question tool exists or it returns no answer, take the safe path: leave the PR open and unmerged, and start your final message with the question.
+Decide everything else with sensible defaults, and list those decisions with their reasoning in the report and under the PR body's Decisions made. If no question tool exists or it returns no answer, take the safe path: leave the PR open and unmerged, and start your final message with the question.
 
 ## Report
 
