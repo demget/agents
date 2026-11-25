@@ -1,0 +1,125 @@
+<!doctype html>
+<!-- A system chart: zones are the machines or services, cards the parts they run,
+     and every [data-from] arrow is drawn by the script at the bottom between two
+     card ids, from one side to another (r, l, t, b), with an optional label;
+     data-above lifts a label off a short straight arrow, data-dash dashes a read,
+     data-loop draws a blue dashed way back, and data-bend="90" sets how far a
+     curve bulges, for an arrow that leaves and enters on the same side. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --ink: #1d2433; --muted: #5d6578; --line: #8a93a6; --bg: #f4f6fa;
+    --one: #f59e0b; --one-bg: #fff7e8; --two: #10b981; --two-bg: #ecfbf4;
+    --three: #3b82f6; --three-bg: #eef4ff; --four: #8b5cf6; --four-bg: #f4efff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; font: 17px/1.35 Inter, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+  #chart { position: relative; display: inline-block; padding: 32px 36px 36px; background: var(--bg); }
+  h1 { margin: 0 0 22px; font-size: 26px; letter-spacing: -0.01em; }
+  h1 small { display: block; margin-top: 4px; font-size: 16px; font-weight: 400; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 300px 290px 300px 250px; width: max-content; gap: 0 110px; align-items: start; }
+  .zone { border-radius: 18px; padding: 14px 14px 16px; border: 2px solid; display: flex; flex-direction: column; gap: 30px; }
+  .zone > header { font-weight: 700; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .zone.one { background: var(--one-bg); border-color: var(--one); } .one > header { color: #b45309; }
+  .zone.two { background: var(--two-bg); border-color: var(--two); margin-top: 120px; } .two > header { color: #047857; }
+  .zone.three { background: var(--three-bg); border-color: var(--three); margin-top: 60px; } .three > header { color: #1d4ed8; }
+  .col { display: flex; flex-direction: column; gap: 30px; margin-top: 230px; }
+  .card { position: relative; background: #fff; border-radius: 14px; padding: 14px 14px 13px; box-shadow: 0 1px 2px rgba(20,30,60,.08), 0 6px 18px rgba(20,30,60,.08); }
+  .card .top { display: flex; gap: 12px; align-items: center; }
+  .icon { flex: none; width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; font-size: 27px; }
+  .one .icon { background: #ffedc7; } .two .icon { background: #c9f2df; } .three .icon { background: #d6e5ff; } .four .icon, .icon.four { background: #e6dbff; }
+  .title { font-weight: 700; font-size: 18px; }
+  .sub { color: var(--muted); font-size: 15px; }
+  .step { position: absolute; top: -11px; left: -11px; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; display: grid; place-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { font-size: 13.5px; padding: 3px 9px; border-radius: 999px; background: #f1f3f8; color: #374151; white-space: nowrap; }
+  .chip.no { background: #fde8e8; color: #b42318; }
+  .trigger { background: var(--ink); color: #fff; }
+  .trigger .sub { color: #c5cbe0; } .trigger .icon { background: #2f3a52; }
+  .store { border: 2px dashed #e2b96b; box-shadow: none; background: #fffdf7; }
+  .out { padding: 11px 14px; } .out .icon { width: 40px; height: 40px; font-size: 22px; }
+  .out.ok { border-left: 5px solid #16a34a; } .out.bad { border-left: 5px solid #dc2626; } .out.four { border-left: 5px solid var(--four); }
+  svg#wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .label { position: absolute; transform: translate(-50%, -50%); background: #fff; border: 1.5px solid #d5dae5; border-radius: 999px; padding: 3px 10px; font-size: 13.5px; font-weight: 600; color: #374151; white-space: nowrap; }
+  .label.loop { border-color: #93b4f5; color: #1d4ed8; }
+</style>
+</head>
+<body>
+<div id="chart">
+  <h1>📬 Invoice reminders, every night <small>the API finds overdue invoices, the worker writes each email, the mail service sends it</small></h1>
+  <div class="grid">
+    <section class="zone one">
+      <header>🖥️ API server</header>
+      <div class="card trigger" id="clock"><div class="top"><div class="icon">⏰</div><div><div class="title">02:00 UTC</div><div class="sub">every night</div></div></div></div>
+      <div class="card" id="find"><div class="step">1</div><div class="top"><div class="icon">🔎</div><div><div class="title">Find overdue invoices</div><div class="sub">7, 14 and 30 days late</div></div></div>
+        <div class="chips"><span class="chip">📄 up to 5,000 a night</span><span class="chip">1 reminder per stage</span></div></div>
+      <div class="card store" id="db"><div class="top"><div class="icon">🗄️</div><div><div class="title">Invoices and reminders</div><div class="sub">what was sent, when, and the result</div></div></div></div>
+    </section>
+    <section class="zone two">
+      <header>⚙️ Worker</header>
+      <div class="card" id="write"><div class="step">2</div><div class="top"><div class="icon">✍️</div><div><div class="title">Write the email</div><div class="sub">in the customer's language</div></div></div>
+        <div class="chips"><span class="chip">🧾 PDF attached</span><span class="chip">⏱️ 30 s max</span><span class="chip no">🚫 no payment links</span></div></div>
+    </section>
+    <section class="zone three">
+      <header>✉️ Mail service</header>
+      <div class="card" id="send"><div class="step">3</div><div class="top"><div class="icon">📤</div><div><div class="title">Send it</div><div class="sub">from billing@</div></div></div>
+        <div class="chips"><span class="chip">🔁 3 retries</span></div></div>
+      <div class="card" id="customer"><div class="top"><div class="icon">👤</div><div><div class="title">The customer</div><div class="sub">pays, replies or ignores it</div></div></div></div>
+    </section>
+    <div class="col">
+      <div class="card out four" id="paid"><div class="top"><div class="icon four">💳</div><div><div class="title">Paid</div><div class="sub">reminders stop</div></div></div></div>
+      <div class="card out ok" id="replied"><div class="top"><div class="icon" style="background:#dcf5e3">💬</div><div><div class="title">Replied</div><div class="sub">goes to support</div></div></div></div>
+      <div class="card out bad" id="bounced"><div class="top"><div class="icon" style="background:#fde2e2">↩️</div><div><div class="title">Bounced</div><div class="sub">flagged for an account manager</div></div></div></div>
+    </div>
+  </div>
+
+  <svg id="wires"><defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b7489"/></marker>
+    <marker id="arrow-loop" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3b82f6"/></marker>
+  </defs></svg>
+  <i data-from="clock" data-to="find" data-sides="b t"></i>
+  <i data-from="db" data-to="find" data-sides="t b" data-dash></i>
+  <i data-from="find" data-to="write" data-sides="r l" data-label="invoice + stage" data-above></i>
+  <i data-from="write" data-to="send" data-sides="r l" data-label="email + PDF"></i>
+  <i data-from="send" data-to="customer" data-sides="b t"></i>
+  <i data-from="customer" data-to="write" data-sides="l b" data-label="🔁 next stage, if unpaid" data-loop></i>
+  <i data-from="customer" data-to="paid" data-sides="r l" data-label="💳 pays"></i>
+  <i data-from="customer" data-to="replied" data-sides="r l" data-label="replies"></i>
+  <i data-from="customer" data-to="bounced" data-sides="r l" data-label="bounce"></i>
+</div>
+<script>
+  // Draws each [data-from] arrow as a curve between two cards' sides.
+  const chart = document.getElementById("chart"), svg = document.getElementById("wires");
+  const box = chart.getBoundingClientRect();
+  const at = (el, side) => {
+    const r = el.getBoundingClientRect(), x = r.left - box.left, y = r.top - box.top;
+    return { l: [x, y + r.height / 2], r: [x + r.width, y + r.height / 2], t: [x + r.width / 2, y], b: [x + r.width / 2, y + r.height] }[side];
+  };
+  const pull = { l: [-1, 0], r: [1, 0], t: [0, -1], b: [0, 1] };
+  for (const w of document.querySelectorAll("[data-from]")) {
+    const [s1, s2] = w.dataset.sides.split(" ");
+    const a = at(document.getElementById(w.dataset.from), s1), b = at(document.getElementById(w.dataset.to), s2);
+    const k = Number(w.dataset.bend) || Math.max(40, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.4);
+    const c1 = [a[0] + pull[s1][0] * k, a[1] + pull[s1][1] * k], c2 = [b[0] + pull[s2][0] * k, b[1] + pull[s2][1] * k];
+    const loop = "loop" in w.dataset;
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", `M${a} C${c1} ${c2} ${b}`);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", loop ? "#3b82f6" : "#6b7489");
+    p.setAttribute("stroke-width", "2.5");
+    if ("dash" in w.dataset || loop) p.setAttribute("stroke-dasharray", "7 6");
+    p.setAttribute("marker-end", loop ? "url(#arrow-loop)" : "url(#arrow)");
+    svg.appendChild(p);
+    if (w.dataset.label) {
+      const m = p.getPointAtLength(p.getTotalLength() / 2), l = document.createElement("div");
+      l.className = "label" + (loop ? " loop" : "");
+      l.textContent = w.dataset.label;
+      l.style.left = m.x + "px"; l.style.top = m.y - ("above" in w.dataset ? 22 : 0) + "px";
+      chart.appendChild(l);
+    }
+  }
+</script>
+</body>
+</html>
