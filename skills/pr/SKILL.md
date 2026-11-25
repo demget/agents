@@ -19,6 +19,8 @@ The coding agent prepares and submits the complete PR body, including uploaded e
 
 ## Scope
 
+When the target repository has its own `pr` skill (`.agents/skills/pr/SKILL.md` or `.claude/skills/pr/SKILL.md`), read it and follow it instead of this one; it shares this name, so the skill tool loads only this copy.
+
 An instruction to file a PR authorizes preparing and submitting it; carry out that request without asking again. A request only to prepare screenshots or a draft body does not authorize opening a PR. Creating or changing this skill does not authorize opening a PR either. Honor the repository's branch, commit, privacy, access and testing rules. Do not merge unless asked.
 
 ## Prepare
