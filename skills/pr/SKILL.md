@@ -57,10 +57,6 @@ Use this structure unless the repository's template asks for another:
 
 - <what the chart cannot show, in one short line>
 
-## Decisions made
-
-- **<the choice>:** <the alternative it beat, and the reason or evidence that settled it>
-
 ## Evidence
 
 ### <1. the first thing added or changed>
@@ -83,6 +79,10 @@ Use this structure unless the repository's template asks for another:
 **Blast Radius:** <one word>
 
 <optional: ramifications of merging>
+
+## Decisions made
+
+- **<the choice>:** <the alternative it beat, and the reason or evidence that settled it>
 ```
 
 Write for a reader who reads every line, and give them only what changes how they see the product or what they do next. Keep code out of the body: no file paths, line numbers, function, type, test or flag names, commit SHAs or diff excerpts; the diff and the commits hold those, and a reader skips a section the moment it names one. Systems, services, agents, machines, models and stores the team knows by name are architecture, not code: name them. Say each fact once. Never describe how evidence was produced, such as the fixture, the commit or the capture run behind a screenshot. Leave out entries that say a surface did not change, and code left alone on purpose, which belongs in the commit message.
@@ -107,10 +107,6 @@ When the change adds several things, such as two messages or two screens, number
 
 Required when the change adds or reshapes a system: a new agent, service, job, queue or store, or a new path between machines. A reviewer must be able to picture it running without opening the diff, at a glance rather than by reading. Open with one chart, drawn as Capture and upload describes: where each part runs, what triggers it, what passes between the parts, and each part's numbers and limits as chips on its card. Under it, three to five bullets of one short line each, about fifteen words, for what the chart cannot show: why a part runs where it does, how it fails, how to switch it on. No table.
 
-### Decisions made
-
-Each choice the agent made on its own that a reviewer could have made differently. Never list one a person gave it, in the task, the session or review: they own it and need not read it back, and a product decision belongs in its issue. It covers what users partway through a flow get, a cadence, a limit or a default, wording it chose, a number that now reads differently, something deliberately kept as it was. Give the choice, the alternative it beat and the reasoning or evidence that settled it, so a reviewer can see how the author thought and catch a wrong turn. This is a record, never a to-do list: no open questions, owed checks or requests.
-
 ### Evidence
 
 Concrete proof that the change works, as a Before and an After. Screenshots are S-tier for a visible change; execution evidence is A-tier. Show both when both apply.
@@ -128,6 +124,10 @@ A manual check against the running product counts as evidence when it shows the 
 **Door** says whether the change can be walked back. A two-way door is cheap to roll back by reverting. A one-way door cannot be walked back: a data migration or deletion, a published API or schema, a message sent to users, a release. Say what makes it one-way.
 
 **Blast Radius** is the scope of what merging could affect, in one word, such as `none`, `local`, `module`, `app` or `consumers`. Follow it with the ramifications worth checking, such as layout shift, breakage for consumers, mobile layouts or another team's workflow.
+
+### Decisions made
+
+Each choice the agent made on its own that a reviewer could have made differently. Never list one a person gave it, in the task, the session or review: they own it and need not read it back, and a product decision belongs in its issue. It covers what users partway through a flow get, a cadence, a limit or a default, wording it chose, a number that now reads differently, something deliberately kept as it was. Give the choice, the alternative it beat and the reasoning or evidence that settled it, so a reviewer can see how the author thought and catch a wrong turn. This is a record, never a to-do list: no open questions, owed checks or requests.
 
 ### A good whole body
 
