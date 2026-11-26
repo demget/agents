@@ -39,6 +39,8 @@ Act only on runs for the latest head. Read the failing job's log before changing
 
 ## Review comments
 
+A review bot whose check the branch requires gates the merge like CI: its check finishes once its review is posted, so its findings arrive before the PR can merge. A green check never means its threads are handled; when the branch requires conversation resolution, each thread blocks the merge until it is fixed or answered and resolved.
+
 Act only on comments newer than the latest push. Verify every finding against the source before changing code. Fix the real ones; answer the rest with a written reason, then resolve the thread. Read any rules a review bot cites (such as `.macroscope/check-run-agents/*.md`) before replying to it. CodeRabbit is advisory: weigh its findings like any other, but never wait or hold a merge for it.
 
 Write every comment you post on the user's behalf like this: lead with the conclusion, cite the code, check or reproduction behind it, keep it short with no thanks or status narration, and mark judgement apart from verified fact. Check the whole comment for secrets and private details before posting, confirm GitHub returned its URL, and resolve a thread only after its reply posted.
