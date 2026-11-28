@@ -6,7 +6,7 @@ My instructions, skills and Claude Code settings, shared by every machine I work
 |---|---|
 | `AGENTS.md` | My global instructions. Claude imports it from `~/.claude/CLAUDE.md`; Codex gets a generated copy at `~/.codex/AGENTS.md`. |
 | `skills/` | Skills for both tools. Codex reads this directory itself; Claude gets a link per skill in `~/.claude/skills`. |
-| `claude/` | Claude Code only: the public `settings.json` template, its hooks and Claude-only skills. `hooks/allow-tmp-rm.py` approves, in bypass mode, the prompt Claude Code raises before an `rm` of a `/tmp` directory the shell is inside. |
+| `claude/` | Claude Code only: the public `settings.json` template, its hooks and Claude-only skills. `hooks/allow-tmp-rm.py` approves, in bypass mode, the prompt Claude Code raises before an `rm` of a `/tmp` directory the shell is inside; `hooks/refuse-overload.py` refuses plain commands that would overload the machine. |
 | `install.sh` | Links everything into place, generates `~/.claude/settings.json` and turns on `hooks/`. Safe to re-run. |
 | `hooks/` | Git hooks that stop commits and pushes carrying text that looks private. A safety net, not a review. |
 | `sync.sh` | Run by hand: pulls from GitHub, pushes the commits you made and re-runs `install.sh`. Never commits. |
