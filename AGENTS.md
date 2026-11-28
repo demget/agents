@@ -31,6 +31,8 @@
 
 # My machines
 
+- **Keep my machines usable: other agents and I work on them at the same time.** Never create artificial load; to test slowness, throttle inside one browser. Unless the project's own check queues itself, run one heavy job at a time (browser suite, full test run, build) under `nice`, and wait to start it while the 1-minute load is above half the cores. Never search from `/`. Give every background process a time limit and stop it by its PID.
+
 - **My global setup lives in `~/.agents`, the public [demget/agents](https://github.com/demget/agents) repo, shared by every machine.** Change shared instructions, skills and Claude Code settings there, never in `~/.claude` or `~/.codex` directly; private and machine-specific ones go in `~/.agents-private` (`claude-settings.json`, `denylist`). It syncs only when I ask: commit the reviewed change under the privacy boundary below, then run `~/.agents/sync.sh --now`, which never commits on its own.
 
 - **When running inside WSL2, inspect host hardware from Windows.** Use tools such as `powershell.exe` or `nvidia-smi.exe`, because WSL may expose only part of the host's memory and devices.
