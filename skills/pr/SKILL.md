@@ -70,16 +70,6 @@ Use this structure unless the repository's template asks for another:
 - **Before:** <output or the regression test failing>
   **After:** <output or the same test passing>
 
-## Merge Danger
-
-**Door:** <one-way or two-way>
-
-<optional: why>
-
-**Blast Radius:** <one word>
-
-<optional: ramifications of merging>
-
 ## Decisions made
 
 - **<the choice>:** <the alternative it beat, and the reason or evidence that settled it>
@@ -119,12 +109,6 @@ When the change reshapes a flow that a reader would otherwise rebuild from prose
 
 A manual check against the running product counts as evidence when it shows the After. A required check skipped on purpose is a decision: say why under Decisions made. That one regression test is the only automated check to mention; never inventory the suite CI already runs, since GitHub records it on the PR.
 
-### Merge Danger
-
-**Door** says whether the change can be walked back. A two-way door is cheap to roll back by reverting. A one-way door cannot be walked back: a data migration or deletion, a published API or schema, a message sent to users, a release. Say what makes it one-way.
-
-**Blast Radius** is the scope of what merging could affect, in one word, such as `none`, `local`, `module`, `app` or `consumers`. Follow it with the ramifications worth checking, such as layout shift, breakage for consumers, mobile layouts or another team's workflow.
-
 ### Decisions made
 
 Each choice the agent made on its own that a reviewer could have made differently. Never list one a person gave it, in the task, the session or review: they own it and need not read it back, and a product decision belongs in its issue. It covers what users partway through a flow get, a cadence, a limit or a default, wording it chose, a number that now reads differently, something deliberately kept as it was. Give the choice, the alternative it beat and the reasoning or evidence that settled it, so a reviewer can see how the author thought and catch a wrong turn. This is a record, never a to-do list: no open questions, owed checks or requests.
@@ -143,13 +127,6 @@ Releases were blocked: the deploy's build cache kept hitting its 100-file limit.
 - **Before:** the third deploy on one cache failed with `cache exceeds 100 files`.
   **After:** five deploys in a row on one cache succeeded, and the file count stayed flat.
 
-## Merge Danger
-
-**Door:** two-way
-
-**Blast Radius:** deploy
-
-A package that needs its install script to build would now fail the deploy; none in the lockfile has one.
 ````
 
 ## Capture and upload
