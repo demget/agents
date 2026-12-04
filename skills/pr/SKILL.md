@@ -95,7 +95,7 @@ When the change adds several things, such as two messages or two screens, number
 
 ### How it works
 
-Required when the change adds or reshapes a system: a new agent, service, job, queue or store, or a new path between machines. A reviewer must be able to picture it running without opening the diff, at a glance rather than by reading. Open with one chart, drawn as Capture and upload describes: where each part runs, what triggers it, what passes between the parts, and each part's numbers and limits as chips on its card. Under it, three to five bullets of one short line each, about fifteen words, for what the chart cannot show: why a part runs where it does, how it fails, how to switch it on. No table.
+Required when the change adds or reshapes a system: a new agent, service, job, queue or store, or a new path between machines. A reviewer must be able to picture it running without opening the diff, at a glance rather than by reading. Open with one chart, drawn as Capture and upload describes: what starts it, each decision and its answers, and what a person sees where it ends. Under it, three to five bullets of one short line each, about fifteen words, for what the chart cannot show: numbers and limits, why a part runs where it does, how it fails, how to switch it on. No table.
 
 ### Evidence
 
@@ -143,13 +143,22 @@ Use the repository's approved upload destination. For GitHub, run the bundled he
 bash ~/.agents/skills/pr/scripts/attach.sh /absolute/path/before.png /absolute/path/after.png
 ```
 
-Draw a chart with the repository's own chart skill when it has one. Otherwise copy the bundled `scripts/chart-example.html` and edit it: a tinted zone per machine or service, a card per part or step with an emoji icon, a bold title of a few words, one muted line and chips for its numbers and limits, red for what it may not do, numbered badges on the steps the caption is about, and arrows declared as `<i data-from data-to data-sides data-label>`, as its header comment explains. Lay it out in the direction that reads fastest, no more than about 2.5 times as wide as tall, and render it with the bundled helper, which writes a 2x PNG beside each file; it still renders a Mermaid `.mmd` for a quick chart:
+Draw a chart with the repository's own chart skill when it has one. Otherwise copy the bundled `scripts/chart-example.html` and edit it. Draw the logic, not a description of it: a reviewer follows the arrows and looks at the screens, and skips any sentence inside a box.
+
+- **Standard flowchart shapes,** which every reader already knows: a dark pill for what starts it, a box for work, a diamond for a decision with each exit labelled by its answer, and a grey pill where a path stops.
+- **A few words per shape,** in the reader's words, such as "Support finds the order" or "Under $50?", never a function or endpoint name; a limit, exception or number that needs a sentence goes in the bullets under the chart.
+- **Show what a person sees instead of naming it.** Where the flow reaches a message, button or screen, draw it with the example's stand-ins and the real labels from the code; draw only the part that changes, and tag text a model writes as an example.
+- **Every number says what it counts and over what time,** such as "1 240 refunds in 30 days", never a bare figure.
+- **Arrows,** declared as `<i data-from data-to data-sides data-label>` as its header comment explains, carry an answer at a decision's exits and otherwise the event that moves the flow, or nothing when the next shape says it.
+- **Keep the example's look:** no emoji icons, chips, paragraphs in boxes, shadows or new colours. Lay it out no more than about 2.5 times as wide as tall, with about 12 shapes: leave out branches the change does not touch, and say so in the caption. Draw both sides of a pair at the same level of detail, so the change is the only difference.
+
+Render it with the bundled helper, which writes a 2x PNG beside each file; it still renders a Mermaid `.mmd` for a quick chart:
 
 ```bash
 node ~/.agents/skills/pr/scripts/chart.mjs /absolute/path/before.html /absolute/path/after.html
 ```
 
-Label each card and arrow in the reader's words, such as "Load the account" or "the payment fails", never a function or endpoint name. Draw both sides of a pair at the same level of detail, so the change is the only difference, and keep each to about 15 cards: leave out branches the change does not touch, and say so in the caption. Open every PNG and check that no label covers an arrow or a card and every text reads whole before uploading.
+Open every PNG and check that no label covers an arrow or a shape and every text reads whole. Then trace one example from its start to where it stops without reading the caption; any shape you had to read twice, and any box whose words you skipped, gets fewer words or a drawing.
 
 The helper prints Markdown image embeds and standalone video URLs. Preserve the returned URLs exactly. The GitHub upload endpoint is undocumented; if it fails, report the failure and keep the prepared body and local evidence. Do not silently switch private material to a public host or submit a visible-change PR with missing required evidence. A configured public upload service is usable only where the user and repository permit that destination.
 
