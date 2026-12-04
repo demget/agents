@@ -35,6 +35,12 @@
 
 - **When running inside WSL2, inspect host hardware from Windows.** Use tools such as `powershell.exe` or `nvidia-smi.exe`, because WSL may expose only part of the host's memory and devices.
 
+# Keeping projects apart
+
+- **A project's specifics stay in that project.** Never put its name, product, people, users, data, identifiers, business rules, incidents, paths, links or internal terms in another project or a public repository: not in files, code, tests, commits, branches, pull requests, issues, releases or posts. Sharing an owner, or being the reason for the change, is no exception; only my explicit request to name something is.
+- **The same holds for every brief that crosses projects**: a thread, delegated task, message or attachment, its title included. State the need in the receiving project's own terms with an example invented for it, pass no transcript, log or link to the originating thread, and tell the receiver to keep everything it publishes generic; a real case with the names changed is still that case.
+- **Reread it before it leaves**, title and examples included, and check what came back before relying on it; when unsure whether a detail is specific, leave it out or ask me.
+
 # Public repository privacy boundary
 
 `~/.agents` ([demget/agents](https://github.com/demget/agents)) is public. Treat every tracked file, commit message, commit author, branch name, PR description, test fixture, screenshot, and example in it as public content.
