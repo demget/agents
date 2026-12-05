@@ -54,20 +54,13 @@
   "enabledPlugins": {
     "impeccable@impeccable": true,
     "chrome-devtools-mcp@claude-plugins-official": true,
-    "gopls-lsp@claude-plugins-official": true,
-    "lemo-opuscar@lemolab": true
+    "gopls-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "impeccable": {
       "source": {
         "source": "github",
         "repo": "pbakaus/impeccable"
-      }
-    },
-    "lemolab": {
-      "source": {
-        "source": "github",
-        "repo": "lemomo-ai/lemo-opuscar"
       }
     },
     "claude-plugins-official": {
