@@ -5,17 +5,18 @@ description: Generate images with the local Codex CLI (OpenAI gpt-image-2 via th
 
 # codex-image
 
-The local `codex` binary (OpenAI Codex CLI) carries an `image_gen.imagegen` tool backed by gpt-image-2. Drive it single-turn from the shell — no interactive UI. Verify it is there with `printf '%s' "List the tools you have available, names only." | codex exec --sandbox read-only -` if in doubt.
+The local `codex` binary (OpenAI Codex CLI) carries an `image_gen.imagegen` tool backed by gpt-image-2. Drive it single-turn from the shell — no interactive UI. Verify it is there with `printf '%s' "List the tools you have available, names only." | codex exec -m gpt-6.2-sol -c service_tier=default --sandbox read-only -` if in doubt.
 
 ## Never let `codex exec` hang
 
 **Every `codex exec` call gets a stdin that ends: pipe the prompt in and end the arguments with `-`.** Given a prompt argument, `codex exec` still reads stdin whenever stdin is not a terminal, to append it as a `<stdin>` block. An agent's shell hands it an open pipe that never closes, so the run prints `Reading additional input from stdin...` and waits until the Bash timeout kills it (exit 137), with no output.
 
 ```bash
-printf '%s' "<PROMPT>" | codex exec --sandbox read-only -                    # short prompt
-codex exec --sandbox read-only -o /tmp/answer.md - < /tmp/prompt.md          # long prompt from a file
+printf '%s' "<PROMPT>" | codex exec -m gpt-6.2-sol -c service_tier=default --sandbox read-only -                    # short prompt
+codex exec -m gpt-6.2-sol -c service_tier=default --sandbox read-only -o /tmp/answer.md - < /tmp/prompt.md          # long prompt from a file
 ```
 
+- **Always name the model and speed**, as above, and for an image low reasoning too, as in the recipe below. Without them a run takes the user's interactive defaults from `~/.codex/config.toml`, such as a frontier model on Fast, which can spend over ten times the quota on the same image. Pick another model only when the task needs one.
 - A long or multilingual prompt goes in a file and in through `< file`, never through `"$(cat file)"` as an argument.
 - `-o <FILE>` writes Codex's final message alone to a file; read the answer there rather than parsing the progress log on stdout.
 - If a prompt argument is unavoidable, close stdin explicitly: `codex exec … "<PROMPT>" </dev/null`.
@@ -24,7 +25,7 @@ codex exec --sandbox read-only -o /tmp/answer.md - < /tmp/prompt.md          # l
 ## The one-shot recipe
 
 ```bash
-cd <ASSETS_DIR> && printf '%s' "<PROMPT>. Using your image_gen tool, generate the image and save it as <NAME>.png in the current directory, then reply with only the absolute path of the saved file." | codex exec --sandbox workspace-write -i /abs/ref1.webp -i /abs/ref2.webp - 2>&1 | tail -2
+cd <ASSETS_DIR> && printf '%s' "<PROMPT>. Using your image_gen tool, generate the image and save it as <NAME>.png in the current directory, then reply with only the absolute path of the saved file." | codex exec -m gpt-6.2-sol -c model_reasoning_effort=low -c service_tier=default --sandbox workspace-write -i /abs/ref1.webp -i /abs/ref2.webp - 2>&1 | tail -2
 ```
 
 - **Prompt via stdin (`-`), never as an argument after `-i`.** The `-i <FILE>...` flag is variadic and swallows a trailing prompt argument as another file path; the run then dies with "No prompt provided via stdin". Piping with `printf '%s' "…" | codex exec … -` sidesteps it entirely.
